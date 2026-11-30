@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.22.0](https://github.com/GauranshMathur/BeyondLeetcode/compare/v1.21.1...v1.22.0) (2026-11-30)
+
+### Highlights
+
+Each Learner now chooses the Language they start with. A new Learner is asked before their first Problem opens, a Topic they have not started opens in that Language, and Settings shows the choice and lets them change it. Learners who were already on an Instance keep Python and are not asked.
+
+### Added
+
+- A new page asks which Language you start with: Python, TypeScript or Go. (C399a, #796)
+- A new Learner chooses the Language to start with before their first Problem opens; nobody is given one without choosing. (C399b, #797)
+- Settings shows the Language new Topics open in, and lets you change it. (C400, #802)
+- The starting-Language choice links to the guide, "How to use the site". (C402b, #798)
+
+### Fixed
+
+No bug fixes in this release.
+
+### Changed
+
+Nothing changed in how it works.
+
+### Content
+
+No content changes in this release.
+
+### Security
+
+- A Run now fails, and its Sandbox is never started, when Docker's create reply says it discarded the Sandbox's memory or pids limit. (C475, #784)
+
+### Upgrade notes
+
+Set `BEYONDLEETCODE_IMAGE` in `.env` to `v1.22.0` (or `latest`), then run `docker compose pull && docker compose up -d`. The image applies one database migration when it starts: it adds a starting Language to each Learner and sets it to Python for every Learner already there. No new setting. Back up the database first if you want to be able to return to 1.21.1.
+
 ## [1.21.1](https://github.com/GauranshMathur/BeyondLeetcode/compare/v1.21.0...v1.21.1) (2026-11-18)
 
 ### Highlights
