@@ -45,6 +45,8 @@ describe('the Settings load offers "Change password" only to an Account that has
 			url: new URL('http://localhost/settings'),
 			request: { headers: new Headers() },
 			locals: {
+				identity: {},
+				learning: { startingLanguage: async () => undefined },
 				instance: { mode: () => 'multi' },
 				multiUser: {
 					accounts: {
@@ -64,6 +66,8 @@ describe('the Settings load offers "Change password" only to an Account that has
 			url: new URL('http://localhost/settings'),
 			request: { headers: new Headers() },
 			locals: {
+				identity: {},
+				learning: { startingLanguage: async () => undefined },
 				instance: { mode: () => 'multi' },
 				multiUser: {
 					accounts: {

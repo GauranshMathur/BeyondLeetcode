@@ -1,4 +1,5 @@
 <script lang="ts">
+import { LANGUAGES } from '#lib/languages.js';
 import { parseTheme } from '#lib/theme.js';
 import { enhance, type SubmitFunction } from '$app/forms';
 import type { PageProps } from './$types';
@@ -6,6 +7,7 @@ import type { PageProps } from './$types';
 let { data, form }: PageProps = $props();
 
 let themeSelect = $state<HTMLSelectElement>();
+let languageSelect = $state<HTMLSelectElement>();
 let confirmBox = $state<HTMLDivElement>();
 
 // Opening the confirm is a navigation, so focus would otherwise go to the top of the page.
@@ -26,6 +28,14 @@ const applyTheme: SubmitFunction = ({ formData }) => {
 		themeSelect?.focus();
 	};
 };
+
+// Focus goes back to the select after a save and after a refusal alike.
+const keepFocus: SubmitFunction =
+	() =>
+	async ({ update }) => {
+		await update({ reset: false });
+		languageSelect?.focus();
+	};
 </script>
 
 <svelte:head>
@@ -54,6 +64,29 @@ const applyTheme: SubmitFunction = ({ formData }) => {
 			</label>
 			<button type="submit">Save theme</button>
 			{#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
+		</form>
+	</section>
+
+	<section class="group">
+		<div class="label">
+			<h2>Starting Language</h2>
+			<p>Which Language a new Topic opens in.</p>
+		</div>
+		<form class="control" method="POST" action="?/startingLanguage" use:enhance={keepFocus}>
+			<label>
+				Starting Language
+				<select name="language" bind:this={languageSelect} aria-describedby="language-note">
+					{#if data.startingLanguage === undefined}
+						<option value="" disabled selected>Not chosen yet</option>
+					{/if}
+					{#each LANGUAGES as language (language.id)}
+						<option value={language.id} selected={language.id === data.startingLanguage}>{language.name}</option>
+					{/each}
+				</select>
+			</label>
+			<p id="language-note" class="hint">Applies to Topics you have not started yet.</p>
+			<button type="submit">Save Language</button>
+			{#if form?.startingLanguageMessage}<p class="error" role="alert">{form.startingLanguageMessage}</p>{/if}
 		</form>
 	</section>
 
@@ -274,6 +307,12 @@ const applyTheme: SubmitFunction = ({ formData }) => {
 		font-size: 16px;
 		line-height: 1.5;
 		color: var(--body);
+	}
+	.hint {
+		margin: 0;
+		font-size: 16px;
+		line-height: 1.5;
+		color: var(--muted);
 	}
 	.confirm-actions {
 		display: flex;
