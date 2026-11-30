@@ -290,7 +290,7 @@ test('without JavaScript a Learner who has not chosen sees "Not chosen yet", and
 		const select = page.getByLabel('Starting Language');
 		await expect(select).toHaveValue('');
 		const placeholder = select.getByRole('option', { name: 'Not chosen yet' });
-		await expect(placeholder).toBeDisabled();
+		await expect(placeholder).toHaveJSProperty('disabled', true);
 		await expect(placeholder).toHaveJSProperty('selected', true);
 		for (const name of ['Python', 'TypeScript', 'Go']) {
 			await expect(select.getByRole('option', { name })).toHaveJSProperty('selected', false);
