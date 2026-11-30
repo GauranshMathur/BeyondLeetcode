@@ -1,5 +1,7 @@
 import { error, fail, type RequestEvent, redirect } from '@sveltejs/kit';
+import { languageById } from '#lib/languages.js';
 import { forwardSetCookies } from '#lib/server/identity/auth-handler.js';
+import { withLearningErrors } from '#lib/server/learning-http.js';
 import { signedIn } from '#lib/server/signed-in.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -27,6 +29,8 @@ export const load: PageServerLoad = async ({ cookies, url, locals, request }) =>
 	// Only a Multi-user Instance has sessions to end, so only it shows Sign out.
 	multiUser: locals.instance.mode() === 'multi',
 	hasPassword: await accountHasPassword({ locals, request }),
+	// A Language id, or undefined while the Learner has not chosen one.
+	startingLanguage: await signedIn(locals).learning.startingLanguage(),
 	// "Reset progress" is a plain GET that opens the confirm, so it works without JavaScript.
 	confirmingReset: url.searchParams.get('reset') === 'confirm'
 });
@@ -46,6 +50,14 @@ export const actions: Actions = {
 		if (!theme) return fail(400, { message: 'Choose light, dark or follow my device.' });
 		cookies.set(THEME_COOKIE, theme, { path: '/', maxAge: ONE_YEAR, sameSite: 'lax', secure });
 		return { theme };
+	},
+	/** The Language new Topics open in. It lives in the Learner row, so no cookie is involved. */
+	startingLanguage: async ({ request, locals }) => {
+		const language = languageById((await request.formData()).get('language'));
+		// Its own key, so the theme row's alert does not show this refusal.
+		if (!language) return fail(400, { startingLanguageMessage: 'Choose a Language to continue.' });
+		await withLearningErrors(() => signedIn(locals).learning.setStartingLanguage(language.id));
+		return { startingLanguage: language.id };
 	},
 	/**
 	 * Sign out: ends this session in the database, clears its cookies and goes to Sign in. A POST form

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Page, test } from '@playwright/test';
 import { asLearner } from '../../lib/e2e-learner.ts';
 import { gotoHydrated } from '../../lib/test/hydrated.ts';
 import { chooseStartingLanguage } from '../../lib/test/starting-language.ts';
@@ -233,4 +233,124 @@ test('no response can be framed: a page and a form action refuse it', async ({ p
 	});
 	expect(redirect.status()).toBe(303);
 	refuses(redirect.headers());
+});
+
+// Each of these acts as a Learner nobody has been before: the time suffix gives a retry a new one too.
+let learnerCount = 0;
+const newLearner = () => asLearner(`e2e-settings-language-${Date.now()}-${learnerCount++}`);
+
+async function openAsNewLearner(
+	browser: Browser,
+	baseURL: string | undefined,
+	javaScriptEnabled: boolean,
+	chosen?: 'python'
+) {
+	const context = await browser.newContext({
+		baseURL,
+		storageState: newLearner(),
+		javaScriptEnabled
+	});
+	const page = await context.newPage();
+	if (chosen) await chooseStartingLanguage(page, chosen);
+	return { context, page };
+}
+
+test('without JavaScript the starting Language is shown, changed, kept, and used by a Topic not yet started', async ({
+	browser,
+	baseURL
+}) => {
+	const { context, page } = await openAsNewLearner(browser, baseURL, false, 'python');
+	try {
+		await page.goto('/settings');
+		const select = page.getByLabel('Starting Language');
+		await expect(select).toHaveValue('python');
+		await expect(select).toHaveAccessibleDescription('Applies to Topics you have not started yet.');
+
+		await select.selectOption('typescript');
+		await page.getByRole('button', { name: 'Save Language' }).click();
+		await expect(page.getByLabel('Starting Language')).toHaveValue('typescript');
+
+		await page.goto('/settings');
+		await expect(page.getByLabel('Starting Language')).toHaveValue('typescript');
+
+		await page.goto('/problems/stacks-push');
+		await expect(page.getByLabel('build language')).toHaveValue('typescript');
+	} finally {
+		await context.close();
+	}
+});
+
+test('without JavaScript a Learner who has not chosen sees "Not chosen yet", and Save is refused', async ({
+	browser,
+	baseURL
+}) => {
+	const { context, page } = await openAsNewLearner(browser, baseURL, false);
+	try {
+		await page.goto('/settings');
+		const select = page.getByLabel('Starting Language');
+		await expect(select).toHaveValue('');
+		const placeholder = select.getByRole('option', { name: 'Not chosen yet' });
+		await expect(placeholder).toHaveJSProperty('disabled', true);
+		await expect(placeholder).toHaveJSProperty('selected', true);
+		for (const name of ['Python', 'TypeScript', 'Go']) {
+			await expect(select.getByRole('option', { name })).toHaveJSProperty('selected', false);
+		}
+
+		const [response] = await Promise.all([
+			page.waitForResponse((r) => r.request().method() === 'POST'),
+			page.getByRole('button', { name: 'Save Language' }).click()
+		]);
+		expect(response.status()).toBe(400);
+		await expect(page.getByRole('alert')).toHaveText('Choose a Language to continue.');
+
+		await page.goto('/problems/stacks-push');
+		await expect(page).toHaveURL(/\/language\?next=%2Fproblems%2Fstacks-push$/);
+	} finally {
+		await context.close();
+	}
+});
+
+test('with JavaScript on, arrowing through the Starting Language select posts nothing; Save keeps focus on it', async ({
+	browser,
+	baseURL
+}) => {
+	const { context, page } = await openAsNewLearner(browser, baseURL, true, 'python');
+	try {
+		const posts: string[] = [];
+		page.on('request', (r) => {
+			if (r.method() === 'POST') posts.push(r.url());
+		});
+		await gotoHydrated(page, '/settings');
+		const select = page.getByLabel('Starting Language');
+		await select.focus();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowUp');
+		await expect(select).toBeFocused();
+		expect(posts).toEqual([]);
+
+		await select.selectOption('go');
+		await page.getByRole('button', { name: 'Save Language' }).click();
+		await expect.poll(() => posts.length).toBe(1);
+		await expect(select).toHaveValue('go');
+		await expect(select).toBeFocused();
+	} finally {
+		await context.close();
+	}
+});
+
+test('with JavaScript on, Save with "Not chosen yet" shows the alert and keeps focus on the select', async ({
+	browser,
+	baseURL
+}) => {
+	const { context, page } = await openAsNewLearner(browser, baseURL, true);
+	try {
+		await gotoHydrated(page, '/settings');
+		await page.getByRole('button', { name: 'Save Language' }).click();
+
+		await expect(page.getByRole('alert')).toHaveText('Choose a Language to continue.');
+		await expect(page.getByLabel('Starting Language')).toBeFocused();
+	} finally {
+		await context.close();
+	}
 });

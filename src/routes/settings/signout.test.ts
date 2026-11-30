@@ -62,7 +62,11 @@ describe('the Settings page load', () => {
 			const result = await load({
 				cookies,
 				url,
-				locals: { instance: { mode: () => mode } }
+				locals: {
+					identity: {},
+					learning: { startingLanguage: async () => undefined },
+					instance: { mode: () => mode }
+				}
 			} as never);
 
 			expect(result).toMatchObject({ multiUser: expected });
