@@ -193,7 +193,7 @@ The two Tier 0 issues, #773 and #768, each wait on the maintainer (the ranking's
   - Questions answered at each rung: rung a, 4 (`docs/decisions.md`), with 4 more calls there by the orchestrator and the card-writer; rung b, none; rung c, 2 answered by the maintainer (the stored value, 2026-11-24; the Settings row for a Learner who has not chosen, 2026-11-30), and 1 asked and still open (what to try first for #773).
   - Issues filed by the principal against issues closed: 3 against 2 (#789, #790 and #791, from the findings of the note on #773). The orchestrator filed 1 more from what the reviews found: #799.
   - Product cards against other cards: 6 (C397, C398, C399a, C399b, C400, C402b) against 4.
-  - Lanes that had to wait for a builder slot: none (two lanes, `starting-language` and `image-prisma`, and two builders). The sprint itself waited from 2026-11-24 to 2026-11-30 on the answer for C400, which had not been relayed.
+  - Lanes that had to wait for a builder slot: none (two lanes, `starting-language` and `image-prisma`, and two builders). The sprint itself waited from 2026-11-24 to 2026-11-30 on the answer for C400 (asked on #661 on 2026-11-24, answered on 2026-11-30; the relay agent's note of 2026-11-30 says the question had not been passed on until then).
 - **Release:** this card's merge carries `Release-As: 1.22.0`. The orchestrator then cuts 1.22.0 from the release PR and records the cut in `docs/releasing.md`.
 - **What the reviews caught:**
   - **C398:** its test read the value back through the function under test, so it could not fail. Builders skipped seeing a test fail first more than once; briefs now ask how each test was seen failing, and reviewers check it.
