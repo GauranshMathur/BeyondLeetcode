@@ -163,10 +163,10 @@ Release `R v1.22.0: Sprint 23 · The starting Language`, version 1.22.0 (the nex
 
 **Started 2026-11-24.** #661 asks for a stored per-Learner value, a schema change, which is the maintainer's to allow. He answered on 2026-11-24: yes, the starting Language may be a stored per-Learner value (`docs/decisions.md`). The form is the one the question carried: one nullable `startingLanguage` column on `Learner`, with a migration that sets every existing Learner to `python`. The migration is part of the card that adds the column.
 
-The two Tier 0 issues, #773 and #768, are passed over: each waits on the maintainer (the ranking's waiting table). What is already merged for them (the refused create whose limit Docker discarded, the `smoke-repeat` run, and the note on the image's Prisma crash) ships in this release.
+The two Tier 0 issues, #773 and #768, each wait on the maintainer (the ranking's waiting table), so neither is closed here. Three cards for #773 that need no answer from him joined the sprint as Tier 0 (`docs/agents/board.md`, the exception): C472, C473 and C474. What was merged for the two issues between sprints (the refused create whose limit Docker discarded, the `smoke-repeat` run, and the note on the image's Prisma crash) ships in this release too.
 
 - **Issues: 2, both Tier 1:** #661, and #662, whose last card is here.
-- **Cards, moved from Sprint 22 on 2026-11-16 as they stood:** C397 (the stored value on `Learner`), C398 (a Topic not yet started opens in it), C399 (the first-run choice), C400 (the Settings row), C402b (the first-run choice offers the guide). They were in the old card format, so the card-writer cuts them again against main, and the orchestrator files the exit card.
+- **Cards, moved from Sprint 22 on 2026-11-16 as they stood:** C397 (the stored value on `Learner`), C398 (a Topic not yet started opens in it), C399 (the first-run choice), C400 (the Settings row), C402b (the first-run choice offers the guide). They were in the old card format, so the card-writer cuts them again against main, and the orchestrator files the exit card. Cut again on 2026-11-24, C399 became C399a (the page) and C399b (the redirect from a Problem).
 - **Shared files to order then:** `learning/core.ts` (C398, after Sprint 22's C391) and the Problem route's `+page.server.ts` (C399, after Sprint 22's C394).
 
 **Exit:**
@@ -175,6 +175,34 @@ The two Tier 0 issues, #773 and #768, are passed over: each waits on the maintai
 - `guide.e2e.ts` reaches `/guide` from the first-run choice.
 - #661 and #662 are closed, 2 issues, both Tier 1.
 - The orchestrator cuts 1.22.0 from the release PR and records the cut.
+
+**Status (2026-11-30):** exit met.
+- **Cards:** all 10 Sprint 23 cards are Done: C397, C398, C399a, C399b, C400, C402b, C472, C473, C474 and this one (C476).
+- **Tier mix (cards):** Tier 0: 3 (C472 to C474, for #773). Tier 1: 6. The last card has no tier. Tier 2 and 3: none.
+- **Issues:** 2 closed, both Tier 1: #661 by C400 (#802) and #662 by C402b (#798). #773 (Tier 0) stays open on the maintainer's choice of what to try first.
+- **CI:** `ci` is green on `main` at 9665078, the last other card's merge.
+- **Checks:**
+  - `language.e2e.ts`: "with JavaScript off, a Problem sends a new Learner to the choice, and Go lands back on it", and "Continue with nothing chosen answers 400 on the same page, with the alert".
+  - `settings.e2e.ts`: "without JavaScript the starting Language is shown, changed, kept, and used by a Topic not yet started", and "without JavaScript a Learner who has not chosen sees "Not chosen yet", and Save is refused".
+  - `db.test.ts`: "a Learner from before the starting-Language migration holds python after it, and a new one holds none".
+  - `guide.e2e.ts`: "the first-run choice offers the Guide" and "the first-run choice's Guide link opens the Guide".
+  - The schema change is the one the maintainer allowed and no more: one nullable `startingLanguage` column on `Learner`, in `prisma/migrations/20261124000000_starting_language/`, which sets every existing Learner to `python`.
+- **Exit-check numbers** (`docs/agents/board.md`, Sprint exit check):
+  - Cards that needed a second fix: 2 (C472, C473). Both failed two review rounds and were Blocked by that rule; each was settled at rung a because a reader had stated the fix.
+  - Review rounds failed: 15. Card-reviewer: 10 (C472 four times, C473 twice, and C398, C399a, C402b and C474 once each). The two-reader security review did not pass first time 5 times (C472 four rounds, C399a one). C472 took five rounds.
+  - Questions answered at each rung: rung a, 4 (`docs/decisions.md`), with 4 more calls there by the orchestrator and the card-writer; rung b, none; rung c, 2 answered by the maintainer (the stored value, 2026-11-24; the Settings row for a Learner who has not chosen, 2026-11-30), and 1 asked and still open (what to try first for #773).
+  - Issues filed by the principal against issues closed: 3 against 2 (#789, #790 and #791, from the findings of the note on #773). The orchestrator filed 1 more from what the reviews found: #799.
+  - Product cards against other cards: 6 (C397, C398, C399a, C399b, C400, C402b) against 4.
+  - Lanes that had to wait for a builder slot: none (two lanes, `starting-language` and `image-prisma`, and two builders). The sprint itself waited from 2026-11-24 to 2026-11-30 on the answer for C400, which had not been relayed.
+- **Release:** this card's merge carries `Release-As: 1.22.0`. The orchestrator then cuts 1.22.0 from the release PR and records the cut in `docs/releasing.md`.
+- **What the reviews caught:**
+  - **C398:** its test read the value back through the function under test, so it could not fail. Builders skipped seeing a test fail first more than once; briefs now ask how each test was seen failing, and reviewers check it.
+  - **C399a:** a redirect that could throw on a `next` with characters outside ASCII, and a phone button that did not stretch.
+  - **C472, in five rounds:** a start that could error and still pass; output with no bound; a child that died before its summary missing from the counts; a cut made before redaction, so a secret across the cut could keep its first part; a container left behind when a job is cancelled.
+  - **C402b:** the offer of the guide was placed by guess; the Guide board has it as "Note 2".
+  - **C473 and C474:** the note's wording was held to the records sentence by sentence ("reproduces", "the same Bun", which call failed in six rows).
+  - **C474's measurement:** from a checkout the fresh-start stress failed 53 times in 10,000 on Bun 1.2.19 and not once in 20,000 on Bun 1.4.3 and 1.4.5; the image, on its own 1.2.19, failed 37 to 57 times in 10,000 in the same runs. Whether the image would be clean on a newer Bun is not established, and changing it is the maintainer's.
+- **After this sprint:** by the maintainer's instruction of 2026-11-30, no further sprint is constructed and no new work is started once 1.22.0 is published.
 
 ## The content sprints (#663, Tier 1)
 
