@@ -27,7 +27,7 @@ jobs:
       # Accumulates conventional commits into a release PR and keeps it fresh. Nothing merges it:
       # the orchestrator cuts each release by merging the PR by hand (docs/releasing.md). That
       # push runs this step again, which tags the release and writes CHANGELOG.md.
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
         # A failure here is retried once below; the job still fails if the retry fails.
         continue-on-error: true
@@ -47,7 +47,7 @@ jobs:
         run: |
           echo "::warning::release-please failed; retrying once in 10 minutes"
           sleep 600
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: retry
         if: steps.release.outcome == 'failure'
         with:
